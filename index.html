@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>JAM'S コーレス練習ゲーム</title>
+<meta name="claude:search" content="Mrs. GREEN APPLEの公式ライブ映像を再生しながら、コール＆レスポンスやクラップのタイミングでタップして遊ぶスマホ向けリズムゲーム。PERFECT/GOOD/MISS判定とJAM'Sランクを表示し、編集モードで秒数をスマホ上で微調整できる。暗い配色のライブ風UI。ファン制作の非公式練習アプリ。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b0d10;--fg:#f2f4f0;--mut:#8b9a90;--ac:#9cf24a;--ac2:#ff4d6d;--ac3:#4dc3ff;--card:#151a1d;--ln:#26322b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+#app{max-width:480px;margin:0 auto;padding:8px 10px 14px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;justify-content:space-between;align-items:center}
+header b{font-size:15px;letter-spacing:.02em}header b i{color:var(--ac);font-style:normal}
+.sw{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}
+select{width:100%}
+.pw{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.pw iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.warn{display:none;background:#3a1620;border:1px solid var(--ac2);border-radius:10px;padding:8px;font-size:12px}
+.warn a{color:var(--ac3)}
+.note{font-size:11px;color:var(--mut)}
+.ctl{display:flex;gap:6px;align-items:center}.ctl button{flex:1;padding:7px 4px}.ctl span{min-width:58px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+#hud{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}#hud b{color:var(--fg);font-size:18px;font-variant-numeric:tabular-nums}
+#lane{position:relative;height:100px;background:linear-gradient(90deg,#10201a,#0f1316);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+#hit{position:absolute;left:10%;top:0;bottom:0;width:3px;background:var(--ac);box-shadow:0 0 12px var(--ac)}
+.ch{position:absolute;max-width:110px;padding:5px 8px;border-radius:9px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);background:var(--ac);color:#08120a}
+.ch.k{background:var(--ac3)}.ch.g{background:#3a4640;color:var(--fg);font-weight:400}.ch.dn{opacity:.25}.ch.sl{outline:2px solid #fff}
+#jd{position:absolute;right:8px;top:6px;font-size:22px;font-weight:900;opacity:0;transition:opacity .5s}
+#jd.on{opacity:1;transition:none}#jd small{display:block;font-size:10px;text-align:right;color:var(--mut);font-weight:400}
+#now{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;min-height:56px}
+#now b{font-size:17px}#cd{height:5px;border-radius:3px;background:#222;margin-top:6px;overflow:hidden}#cd i{display:block;height:100%;width:0;background:var(--ac2)}
+#tap{height:22vh;min-height:120px;font-size:28px;font-weight:900;border:0;border-radius:18px;background:linear-gradient(135deg,var(--ac),#3fb55a);color:#06120a;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tap:active{transform:scale(.98);filter:brightness(1.15)}
+#tap.ed{background:linear-gradient(135deg,var(--ac2),#ff9a4d)}
+#ep{display:none;background:var(--card);border:1px solid var(--ac2);border-radius:12px;padding:8px}
+#ep .r{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}#ep .r button{flex:1;padding:8px 4px;min-width:56px}
+#cl{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.row{text-align:left;font-size:12px;padding:6px 8px!important;border-radius:8px!important}.row.sl{border-color:var(--ac2);background:#2a1a20}
+#js{width:100%;height:60px;display:none;background:#000;color:var(--ac);border:1px solid var(--ln);border-radius:8px;font-size:10px}
+#res{position:fixed;inset:0;background:rgba(5,7,9,.93);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+#res>div{width:100%;max-width:400px;text-align:center;background:var(--card);border:1px solid var(--ac);border-radius:16px;padding:20px}
+#res h2{margin:0 0 4px;font-size:22px;color:var(--ac)}#res .big{font-size:36px;font-weight:900;font-variant-numeric:tabular-nums}
+#res a,#res button{display:block;width:100%;margin-top:8px;padding:12px;border-radius:10px;font-weight:700;text-decoration:none;text-align:center;border:1px solid var(--ln);background:#1d2529;color:var(--fg)}
+#res a{background:#000;border-color:#fff}
+</style>
+</head>
+<body>
+<div id="app">
+<header><b><i>●</i> JAM'S コーレス練習</b><label class="sw">タイミング微調整<input type="checkbox" id="edit"></label></header>
+<select id="song"></select>
+<div class="pw"><iframe id="yt" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Mrs. GREEN APPLE 公式ライブ映像"></iframe></div>
+<div class="warn" id="warn">動画と接続できません（埋め込み不可、またはブラウザの制限）。<a id="wl" target="_blank" rel="noopener">YouTubeで開く</a></div>
+<div class="note">⚠ 各キューの秒数は仮の値です。「タイミング微調整」をONにして、映像に合わせて直してください。</div>
+<div class="ctl"><button id="pp">▶ / ⏸</button><button id="m5">−5秒</button><button id="p5">+5秒</button><button id="rs">最初から</button><span id="tm">0.0s</span></div>
+<div id="hud"><span>SCORE <b id="sc">0</b></span><span>COMBO <b id="cb">0</b></span><span>MAX <b id="mx">0</b></span></div>
+<div id="lane"><div id="hit"></div><div id="jd"></div></div>
+<div id="now"><b id="nl">—</b><div class="note" id="np"></div><div id="cd"><i></i></div></div>
+<button id="tap">TAP</button>
+<div id="ep">
+<div class="note" id="est">編集中：キューを選ぶ → 映像を再生 → 「今だ！記録」で上書き</div>
+<div id="cl"></div>
+<div class="r"><button data-d="-.5">−0.5</button><button data-d="-.1">−0.1</button><button data-d=".1">+0.1</button><button data-d=".5">+0.5</button><button id="au">▶試聴</button></div>
+<div class="r"><button id="lm">判定 −0.05</button><button id="lp">判定 +0.05</button><span class="note" id="lv"></span></div>
+<div class="r"><button id="cp">設定JSONをコピー</button><button id="rz">この曲を初期値に</button></div>
+<textarea id="js" readonly></textarea>
+</div>
+</div>
+<div id="res"><div>
+<h2 id="rr"></h2><div id="rt" class="note"></div><div class="big" id="rs2"></div><div id="rd"></div>
+<a id="sh" target="_blank" rel="noopener">Xで結果をシェア</a><button id="ag">もう一回</button><button id="cx">閉じる</button>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const D=[
+{id:'VGEnwuolxDo',n:'StaRt',v:'LIVE from テレビ朝日ドリームフェスティバル2018',c:[[6,'c','Yeah〜','イントロ'],[20,'k','お手を拝借！👏👏','1番Aメロ'],[30,'c','ラララララ♪','1番Bメロ'],[38,'c','パッパッパッ','1番サビ'],[42,'c','チャプチャプチャプ','1番サビ'],[62,'c','Yeah〜','間奏'],[76,'k','お手を拝借！👏👏','2番Aメロ'],[86,'c','ナニヶ原？','2番Bメロ'],[91,'c','なで肩ブーム〜！？','2番Bメロ'],[99,'c','パッパッパッ','2番サビ'],[103,'c','チャプチャプチャプ','2番サビ'],[130,'c','パッパッパッ','ラスサビ'],[134,'c','パッパッパッ','ラスサビ'],[150,'c','Yeah〜','アウトロ']]},
+{id:'9JPpdDo0o6U',n:'青と夏',v:'LIVE from ゼンジン未到とヴェルトラウム〜銘銘編〜',c:[[80,'k','手振り👋','2番'],[170,'c','大サビ合唱スタート','大サビ〜ラスサビ'],[195,'g','行ごとに合唱（最後の1行は歌い手のみ）','ラスサビ']]},
+{id:'i1wofkI11g8',n:'ケセラセラ',v:'LIVE from "Atlantis"',c:[[8,'k','クラップ👏👏','冒頭'],[130,'k','クラップ👏👏','落ちサビ'],[150,'c','ラスサビ合唱スタート','ラスサビ'],[185,'c','ケセラセラ！','ラスサビ締め']]},
+{id:'cBGzxjmRhTU',n:'Magic',v:'LIVE "Atlantis" on WOWOW',c:[[40,'c','Hey!','1番Bメロ①'],[44,'c','Hey!','1番Bメロ②'],[52,'g','サビ「いいよ」コール（ガイドのみ・判定なし）','1番サビ'],[100,'c','Hey!','2番Bメロ①'],[104,'c','Hey!','2番Bメロ②'],[112,'g','サビ「いいよ」コール（ガイドのみ・判定なし）','2番サビ'],[170,'c','Hey!','終盤Bメロ①'],[174,'c','Hey!','終盤Bメロ②'],[178,'c','Hey!','終盤Bメロ③'],[182,'c','Hey!','終盤Bメロ④'],[195,'g','サビ「いいよ」コール（ガイドのみ・判定なし）','ラスサビ'],[215,'c','Wow…o-o-o','ラスサビ後']]},
+{id:'NH21FTlVPes',n:'ライラック',v:'LIVE from ゼンジン未到とヴェルトラウム〜銘銘編〜',c:[[190,'c','大サビ合唱スタート','大サビ'],[215,'g','最後の1行は歌い手のみ','大サビ終わり']]},
+{id:'-F9ZQfU5mKI',n:'No.7',v:'LIVE from "FJORD"',c:[[35,'c','Na-na-na…','サビ①'],[80,'c','Na-na-na…','サビ②'],[135,'k','盆踊りの振り（ラストまで）','Cメロ'],[175,'c','Na-na-na…','ラスサビ']]}
+];
+const W=3.2,yt=$('#yt');
+let ED={},lat=0;try{ED=JSON.parse(localStorage.getItem('mga_ed')||'{}');lat=+localStorage.getItem('mga_lat')||0}catch(e){}
+const sv=()=>{try{localStorage.setItem('mga_ed',JSON.stringify(ED));localStorage.setItem('mga_lat',String(lat))}catch(e){}};
+let si=0,cues=[],chs=[],J=[],sc=0,cb=0,mx=0,P=0,G=0,M=0,vt=0,vtAt=0,state=-1,rate=1,got=0,sel=0,done=0,started=0,lastT=0,prev=0,edit=false,hs=0;
+D.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+d.n+'（'+d.v+'）';$('#song').appendChild(o)});
+const now=()=>state===1?vt+(performance.now()-vtAt)/1000*rate:vt;
+const cmd=(f,a)=>{try{yt.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a||[]}),'*')}catch(e){}};
+function hello(){try{yt.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');['onStateChange','onError'].forEach(n=>cmd('addEventListener',[n]))}catch(e){}}
+addEventListener('message',e=>{
+ if(e.source!==yt.contentWindow)return;let d=e.data;
+ if(typeof d==='string'){try{d=JSON.parse(d)}catch(_){return}}
+ if(!d)return;got=1;$('#warn').style.display='none';
+ if(d.event==='onError'){$('#warn').style.display='block';return}
+ const i=d.info;
+ if(d.event==='onStateChange'&&typeof i==='number'){state=i;vtAt=performance.now()}
+ else if(i&&typeof i==='object'){
+  if(typeof i.playerState==='number')state=i.playerState;
+  if(typeof i.currentTime==='number'){vt=i.currentTime;vtAt=performance.now()}
+  if(i.playbackRate)rate=i.playbackRate}
+});
+function load(i){
+ si=i;const d=D[i];
+ cues=d.c.map((a,j)=>({t:(ED[d.id]&&ED[d.id][j]!=null)?ED[d.id][j]:a[0],k:a[1],l:a[2],p:a[3]}));
+ lastT=Math.max(...cues.map(c=>c.t));sel=0;
+ const ln=$('#lane');ln.querySelectorAll('.ch').forEach(x=>x.remove());chs=[];
+ cues.forEach((c,j)=>{const e=document.createElement('div');e.className='ch '+c.k;e.textContent=c.l;e.style.top=(8+(j%2)*44)+'px';ln.appendChild(e);chs.push(e)});
+ vt=0;state=-1;got=0;$('#warn').style.display='none';$('#wl').href='https://www.youtube.com/watch?v='+d.id;
+ yt.src='https://www.youtube.com/embed/'+d.id+'?enablejsapi=1&playsinline=1&rel=0&modestbranding=1';
+ clearInterval(hs);hs=setInterval(()=>{if(got)return clearInterval(hs);hello()},700);
+ setTimeout(()=>{if(!got)$('#warn').style.display='block'},7000);
+ resetGame();renderEP();
+}
+yt.addEventListener('load',()=>{hello()});
+function resetGame(){J=[];sc=cb=mx=P=G=M=0;done=0;started=0;$('#res').style.display='none';hud()}
+const N=()=>cues.filter(c=>c.k!=='g').length;
+function hud(){$('#sc').textContent=sc;$('#cb').textContent=cb;$('#mx').textContent=mx}
+function flash(r,dt){const j=$('#jd');const m={P:['PERFECT','#9cf24a'],G:['GOOD','#4dc3ff'],M:['MISS','#ff4d6d']}[r];if(!m)return;
+ j.innerHTML=m[0]+(r!=='M'&&dt!=null&&Math.abs(dt)>.05?'<small>'+(dt<0?'FAST':'SLOW')+'</small>':'');j.style.color=m[1];j.classList.remove('on');void j.offsetWidth;j.classList.add('on');setTimeout(()=>j.classList.remove('on'),30);}
+function judge(i,r,dt){J[i]=r;
+ if(r==='M'){M++;cb=0}else{cb++;mx=Math.max(mx,cb);sc+=(r==='P'?1000:600)+Math.min(cb,50)*10;r==='P'?P++:G++;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+ flash(r,dt);hud()}
+function doTap(){
+ if(edit)return rec();
+ if(state!==1)return;
+ const t=now()-lat;let b=-1,bd=9;
+ cues.forEach((c,i)=>{if(c.k!=='g'&&J[i]===undefined){const d=Math.abs(c.t-t);if(d<bd){bd=d;b=i}}});
+ if(b>=0&&bd<=.45)judge(b,bd<=.2?'P':'G',t-cues[b].t);
+}
+$('#tap').addEventListener('pointerdown',e=>{e.preventDefault();doTap()});
+function loop(){
+ const t=now();$('#tm').textContent=t.toFixed(1)+'s';
+ if(!edit&&t<prev-2)resetGame();prev=t;
+ if(state===1)started=1;
+ cues.forEach((c,i)=>{const x=(c.t-t)/W,e=chs[i],v=x>-.12&&x<1.02;
+  e.style.display=v?'':'none';
+  if(v){e.style.left=(10+x*86)+'%';e.classList.toggle('dn',J[i]!==undefined);e.classList.toggle('sl',edit&&i===sel)}
+  if(!edit&&c.k!=='g'&&J[i]===undefined&&state===1&&t-lat>c.t+.45)judge(i,'M')});
+ const n=cues.findIndex((c,i)=>c.t>t-.3&&(edit||J[i]===undefined));
+ if(n<0){$('#nl').textContent='—';$('#np').textContent='';$('#cd i').style.width='0'}
+ else{const c=cues[n],r=c.t-t;$('#nl').textContent=(c.k==='g'?'📖 ':c.k==='k'?'👏 ':'📣 ')+c.l;$('#np').textContent=c.p+(c.k==='g'?'':'／あと '+Math.max(0,r).toFixed(1)+'s');$('#cd i').style.width=Math.max(0,Math.min(1,1-r/W))*100+'%'}
+ if(!edit&&!done&&started&&(state===0||t>lastT+6))showRes();
+ requestAnimationFrame(loop)}
+const RK=[[.95,'神JAM\'S','🍏🍏🍏'],[.85,'古参JAM\'S','🍏🍏'],[.7,'ライブ常連JAM\'S','🍏'],[.5,'初参戦JAM\'S','🌱'],[0,'ライブ準備中JAM\'S','🎫']];
+function showRes(){done=1;const n=N(),a=n?(P+G*.6)/n:0,r=RK.find(x=>a>=x[0]);
+ $('#rr').textContent=r[2]+' '+r[1];$('#rt').textContent=D[si].n+'／'+D[si].v;$('#rs2').textContent=sc;
+ $('#rd').innerHTML='PERFECT '+P+'　GOOD '+G+'　MISS '+M+'<br>MAX COMBO '+mx+'　精度 '+Math.round(a*100)+'%';
+ const tx='Mrs. GREEN APPLE コーレス練習「'+D[si].n+'」\nSCORE '+sc+'／'+r[1]+'\nPERFECT '+P+' GOOD '+G+' MISS '+M+'\n#MrsGREENAPPLE #JAMS';
+ $('#sh').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(tx);$('#res').style.display='flex'}
+$('#ag').onclick=()=>{resetGame();cmd('seekTo',[0,true]);cmd('playVideo')};
+$('#cx').onclick=()=>{$('#res').style.display='none'};
+$('#song').onchange=e=>load(+e.target.value);
+$('#pp').onclick=()=>cmd(state===1?'pauseVideo':'playVideo');
+$('#m5').onclick=()=>cmd('seekTo',[Math.max(0,now()-5),true]);
+$('#p5').onclick=()=>cmd('seekTo',[now()+5,true]);
+$('#rs').onclick=()=>{resetGame();cmd('seekTo',[0,true]);cmd('playVideo')};
+// ---- 編集モード ----
+$('#edit').onchange=e=>{edit=e.target.checked;$('#ep').style.display=edit?'block':'none';const b=$('#tap');b.textContent=edit?'今だ！記録':'TAP';b.classList.toggle('ed',edit);resetGame();renderEP()};
+function renderEP(){$('#lv').textContent='判定オフセット '+(lat>=0?'+':'')+lat.toFixed(2)+'s';
+ $('#cl').innerHTML=cues.map((c,i)=>'<button class="row'+(i===sel?' sl':'')+'" data-i="'+i+'">#'+(i+1)+'　'+c.t.toFixed(1)+'s　'+c.l+'（'+c.p+'）</button>').join('')}
+$('#cl').onclick=e=>{const b=e.target.closest('.row');if(!b)return;sel=+b.dataset.i;cmd('seekTo',[Math.max(0,cues[sel].t-3),true]);renderEP()};
+function save(){ED[D[si].id]=cues.map(c=>c.t);sv();renderEP()}
+function adj(d){const c=cues[sel];c.t=Math.max(0,+(c.t+d).toFixed(2));save()}
+function rec(){const c=cues[sel];c.t=Math.max(0,+(now()-lat).toFixed(1));sel=Math.min(sel+1,cues.length-1);save();$('#est').textContent='記録: #'+(sel)+' → '+c.t.toFixed(1)+'s'}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>adj(+b.dataset.d));
+$('#au').onclick=()=>{cmd('seekTo',[Math.max(0,cues[sel].t-2),true]);cmd('playVideo')};
+$('#lm').onclick=()=>{lat=+(lat-.05).toFixed(2);sv();renderEP()};
+$('#lp').onclick=()=>{lat=+(lat+.05).toFixed(2);sv();renderEP()};
+$('#rz').onclick=()=>{delete ED[D[si].id];sv();load(si)};
+$('#cp').onclick=async()=>{
+ const o={v:1,latency:lat,songs:D.map(d=>({id:d.id,title:d.n,cues:d.c.map((a,j)=>[(ED[d.id]&&ED[d.id][j]!=null)?ED[d.id][j]:a[0],a[1],a[2],a[3]])}))};
+ const txt=JSON.stringify(o);const ta=$('#js');ta.style.display='block';ta.value=txt;let ok=0;
+ try{await navigator.clipboard.writeText(txt);ok=1}catch(e){try{ta.select();ok=document.execCommand('copy')}catch(e2){}}
+ $('#est').textContent=ok?'✅ コピーしました。Claudeに貼り付けてください':'下の枠を長押しして全選択→コピーしてください'};
+load(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
